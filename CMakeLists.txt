@@ -453,29 +453,37 @@ if (APPLE)
         )
         # CFBundleIconName needs a compiled asset catalog, and the Ninja generator
         # used here has no step for that - unlike the Xcode generator for iOS above.
-        set(ASSETS_CAR "${CMAKE_CURRENT_BINARY_DIR}/macos/Assets.car")
-        add_custom_command(
-            OUTPUT "${ASSETS_CAR}"
-            COMMAND "${CMAKE_COMMAND}" "-DIMAGESCALE=${IMAGESCALE_EXECUTABLE}"
-                    "-DASSET_DIR=${CMAKE_SOURCE_DIR}/assets"
-                    "-DOUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/macos"
-                    "-DDEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}"
-                    -P "${CMAKE_SOURCE_DIR}/macos/generate-macos-icons.cmake"
-            DEPENDS imagescale
-                    "${CMAKE_SOURCE_DIR}/assets/brickstore.png"
-                    "${CMAKE_SOURCE_DIR}/macos/generate-macos-icons.cmake"
-                    "${CMAKE_SOURCE_DIR}/cmake/RunImageScale.cmake"
-            COMMENT "Generating the macOS asset catalog..."
-            VERBATIM
-        )
-        set_source_files_properties("${ASSETS_CAR}" PROPERTIES GENERATED TRUE)
-
+        # actool ships with Xcode and not with the command line tools: where it is
+        # missing, CFBundleIconFile (brickstore.icns) provides the icon instead.
+        execute_process(COMMAND xcrun --find actool
+                        RESULT_VARIABLE ACTOOL_RESULT
+                        OUTPUT_QUIET ERROR_QUIET)
         set(MACOS_RESOURCES
             assets/generated-app-icons/brickstore.icns
             assets/generated-app-icons/brickstore_doc.icns
             macos/macos.entitlements
-            "${ASSETS_CAR}"
         )
+        if (ACTOOL_RESULT EQUAL 0)
+            set(ASSETS_CAR "${CMAKE_CURRENT_BINARY_DIR}/macos/Assets.car")
+            add_custom_command(
+                OUTPUT "${ASSETS_CAR}"
+                COMMAND "${CMAKE_COMMAND}" "-DIMAGESCALE=${IMAGESCALE_EXECUTABLE}"
+                        "-DASSET_DIR=${CMAKE_SOURCE_DIR}/assets"
+                        "-DOUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/macos"
+                        "-DDEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}"
+                        -P "${CMAKE_SOURCE_DIR}/macos/generate-macos-icons.cmake"
+                DEPENDS imagescale
+                        "${CMAKE_SOURCE_DIR}/assets/brickstore.png"
+                        "${CMAKE_SOURCE_DIR}/macos/generate-macos-icons.cmake"
+                        "${CMAKE_SOURCE_DIR}/cmake/RunImageScale.cmake"
+                COMMENT "Generating the macOS asset catalog..."
+                VERBATIM
+            )
+            set_source_files_properties("${ASSETS_CAR}" PROPERTIES GENERATED TRUE)
+            list(APPEND MACOS_RESOURCES "${ASSETS_CAR}")
+        else()
+            message(STATUS "actool not available - skipping the macOS asset catalog")
+        endif()
         target_sources(${PROJECT_NAME} PUBLIC ${MACOS_RESOURCES})
         set_source_files_properties(${MACOS_RESOURCES} PROPERTIES
             MACOSX_PACKAGE_LOCATION "Resources"
