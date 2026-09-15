@@ -1105,7 +1105,7 @@
 <context>
     <name>Application</name>
     <message>
-        <location filename="../src/common/application.cpp" line="+195"/>
+        <location filename="../src/common/application.cpp" line="+202"/>
         <source>Your installation is broken: image format plugins are missing!</source>
         <translation>Votre installation est corrompue&#x202f;: il manque des plugins de format d&apos;image&#x202f;!</translation>
     </message>
@@ -1195,7 +1195,7 @@
         <translation>Votre jeton a probablement expiré&#x202f;: vous pouvez cliquer sur &lt;i&gt;Réessayer&lt;/i&gt; pour ouvrir les paramètres et le renouveler.</translation>
     </message>
     <message>
-        <location line="+409"/>
+        <location line="+425"/>
         <source>No valid BrickLink access token found.&lt;br /&gt;&lt;br /&gt;Do you want to change the settings now?</source>
         <translation>Aucun jeton d&apos;accès BrickLink valide n&apos;a été trouvé.&lt;br /&gt;&lt;br /&gt;Voulez-vous changer ces paramètres maintenant&#x202f;?</translation>
     </message>
@@ -1694,7 +1694,7 @@
         <translation>BrickStore a été mis à jour&#x202f;:</translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+99"/>
         <source>Version information is not available.</source>
         <translation>L&apos;information sur la version n&apos;est pas disponible.</translation>
     </message>
@@ -1713,7 +1713,7 @@
         <translation>Une version plus récente que celle installée est disponible:</translation>
     </message>
     <message>
-        <location line="-96"/>
+        <location line="-93"/>
         <source>Changes:</source>
         <translation>Changements:</translation>
     </message>
@@ -2413,8 +2413,12 @@
     </message>
     <message>
         <location line="+19"/>
+        <source>Save File</source>
+        <translation>Enregistrer le fichier</translation>
+    </message>
+    <message>
         <source>Save File as</source>
-        <translation>Enregistrer le fichier sous</translation>
+        <translation type="vanished">Enregistrer le fichier sous</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -4087,14 +4091,26 @@
 <context>
     <name>LDraw::RenderWidget</name>
     <message>
-        <location filename="../src/ldraw/renderwidget.cpp" line="+172"/>
         <source>Hold left button: Rotate
 Hold right button: Move
 Mouse wheel: Zoom
 Double click: Reset camera
 Right click: Menu</source>
-        <translation>Maintenez le bouton gauche enfoncé&#x202f;: Rotation
+        <translation type="vanished">Maintenez le bouton gauche enfoncé&#x202f;: Rotation
 Maintenez le bouton droit enfoncé&#x202f;: Déplacer
+Molette de la souris&#x202f;: Zoom
+Double-clic&#x202f;: Réinitialiser la caméra
+Clic droit&#x202f;: Menu</translation>
+    </message>
+    <message>
+        <location filename="../src/ldraw/renderwidget.cpp" line="+166"/>
+        <source>Hold left button: Rotate
+Pinch gesture: Zoom
+Mouse wheel: Zoom
+Double click: Reset camera
+Right click: Menu</source>
+        <translation>Maintenez le bouton gauche enfoncé&#x202f;: Rotation
+Geste de pincement&#x202f;: Zoom
 Molette de la souris&#x202f;: Zoom
 Double-clic&#x202f;: Réinitialiser la caméra
 Clic droit&#x202f;: Menu</translation>
@@ -4110,7 +4126,7 @@ Clic droit&#x202f;: Menu</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/desktop/mainwindow.cpp" line="+376"/>
+        <location filename="../src/desktop/mainwindow.cpp" line="+380"/>
         <source>Toolbar</source>
         <translation>Barre d&apos;outils</translation>
     </message>
@@ -4519,33 +4535,45 @@ Clic droit&#x202f;: Menu</translation>
 <context>
     <name>PictureWidget</name>
     <message>
-        <location filename="../src/desktop/picturewidget.cpp" line="+165"/>
+        <location filename="../src/desktop/picturewidget.cpp" line="+342"/>
         <source>PNG Image</source>
         <translation>Image PNG</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Save image as</source>
-        <translation>Enregistrer l&apos;image sous</translation>
+        <translation type="vanished">Enregistrer l&apos;image sous</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="-136"/>
         <source>Update</source>
         <translation>Mettre à jour</translation>
     </message>
     <message>
-        <location line="+24"/>
         <source>Copy image</source>
-        <translation>Copier l&apos;image</translation>
+        <translation type="vanished">Copier l&apos;image</translation>
     </message>
     <message>
-        <location line="-1"/>
-        <source>3D render settings...</source>
+        <location line="+26"/>
+        <source>3D Render Settings...</source>
         <translation>Paramètres de rendu 3D...</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Save image as...</source>
+        <translation type="vanished">Enregistrer l&apos;image sous...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>3D Screenshot...</source>
+        <translation>Capture d&apos;écran 3D...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copy Image</source>
+        <translation>Copier l&apos;image</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Save Image as...</source>
         <translation>Enregistrer l&apos;image sous...</translation>
     </message>
     <message>
@@ -4564,12 +4592,22 @@ Clic droit&#x202f;: Menu</translation>
         <translation>Ouvrir lots en vente sur BrickLink...</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+107"/>
+        <source>Save Image</source>
+        <translation>Enregistrer l&apos;image</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Failed to save the image to %1.</source>
+        <translation>Échec de l&apos;enregistrement de l&apos;image dans le fichier %1.</translation>
+    </message>
+    <message>
+        <location line="+23"/>
         <source>Please wait... updating</source>
         <translation>Patienter... mise à jour</translation>
     </message>
     <message>
-        <location line="-95"/>
+        <location line="-170"/>
         <source>Center view</source>
         <translation>Vue centrale</translation>
     </message>
@@ -4980,7 +5018,7 @@ Clic droit&#x202f;: Menu</translation>
 <context>
     <name>QmlBrickStore</name>
     <message>
-        <location filename="../src/common/qmlapi.cpp" line="+335"/>
+        <location filename="../src/common/qmlapi.cpp" line="+339"/>
         <source>Save File</source>
         <translation>Enregistrer le fichier</translation>
     </message>
@@ -5015,6 +5053,54 @@ Clic droit&#x202f;: Menu</translation>
     </message>
 </context>
 <context>
+    <name>RenderImageDialog</name>
+    <message>
+        <location filename="../src/desktop/renderimagedialog.ui" line="+14"/>
+        <source>Screenshot</source>
+        <translation>Capture d&apos;écran</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Size</source>
+        <translation>Taille</translation>
+    </message>
+    <message>
+        <location line="+79"/>
+        <source>Background</source>
+        <translation>Arrière-plan</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Transparent</source>
+        <translation>Transparent</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>White</source>
+        <translation>Blanc</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Black</source>
+        <translation>Noir</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Border</source>
+        <translation>Marge</translation>
+    </message>
+    <message>
+        <location filename="../src/desktop/renderimagedialog.cpp" line="+18"/>
+        <source>Lock the aspect ratio</source>
+        <translation>Verrouiller les proportions</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copy</source>
+        <translation>Copier</translation>
+    </message>
+</context>
+<context>
     <name>RenderSettingsDialog</name>
     <message>
         <location filename="../src/desktop/rendersettingsdialog.ui" line="+14"/>
@@ -5027,32 +5113,27 @@ Clic droit&#x202f;: Menu</translation>
         <translation>Généralités</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Camera</source>
-        <translation>Appareil photo</translation>
+        <translation type="vanished">Appareil photo</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Orthographic</source>
-        <translation>Orthographique</translation>
+        <translation type="vanished">Orthographique</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Perspective</source>
-        <translation>Perspective</translation>
+        <translation type="vanished">Perspective</translation>
     </message>
     <message>
-        <location line="+28"/>
         <source>Field of view</source>
-        <translation>Champ de vision</translation>
+        <translation type="vanished">Champ de vision</translation>
     </message>
     <message>
-        <location line="+23"/>
         <source> °</source>
-        <translation> °</translation>
+        <translation type="vanished"> °</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+54"/>
         <source>Lines</source>
         <translation>Lignes</translation>
     </message>
@@ -5072,27 +5153,23 @@ Clic droit&#x202f;: Menu</translation>
         <translation> px</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>Animation</source>
-        <translation>Animation</translation>
+        <translation type="vanished">Animation</translation>
     </message>
     <message>
-        <location line="+28"/>
         <source> ° / tick</source>
-        <translation> ° / tique</translation>
+        <translation type="vanished"> ° / tique</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>Debug</source>
-        <translation>Débogage</translation>
+        <translation type="vanished">Débogage</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Show bounding spheres</source>
-        <translation>Montre les sphères de délimitation</translation>
+        <translation type="vanished">Montre les sphères de délimitation</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="-87"/>
         <source>Anti-Aliasing</source>
         <translation>Anti-crénelage</translation>
     </message>
@@ -5117,7 +5194,17 @@ Clic droit&#x202f;: Menu</translation>
         <translation>Très élevé</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+8"/>
+        <source>Surfaces</source>
+        <translation>Surfaces</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Smoothly curved</source>
+        <translation>Courbes lissées</translation>
+    </message>
+    <message>
+        <location line="+81"/>
         <source>Lighting</source>
         <translation>Éclairage</translation>
     </message>

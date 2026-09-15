@@ -12,6 +12,13 @@ Item {
 
     property RenderController renderController: RenderController { }
 
+    // overridable defaults: assigning these replaces the binding, so an offscreen
+    // render can pick its own values without touching the persisted RenderSettings
+    // (see LDraw::renderPartImage). "rotation" is taken by QQuickItem.
+    property alias modelRotation: rootNode.rotation
+    property bool renderLines: RenderSettings.renderLines
+    property int antiAliasing: RenderSettings.antiAliasing
+
     // gated target: workaround for QTBUG-148459 (crash in connectSignalsToMethods
     // during async incubation); bind the target only after incubation finished
     Connections {
@@ -38,17 +45,12 @@ Item {
 
         let r = root.renderController.radius
         let z = 1
-        if (view.camera == pcamera) {
-            let r_max = pcamera.z * Math.sin(pcamera.fieldOfView * Math.PI / 180 / 2)
-            z = r_max / r
-            if (pcamera.fieldOfViewOrientation == PerspectiveCamera.Vertical && (width < height))
-                z = z * width / height
-            else if (pcamera.fieldOfViewOrientation == PerspectiveCamera.Horizontal && (height < width))
-                z = z * height / width
-        } else {
-            let size = (width < height) ? width : height
-            z = (r > 0) ? (size / r) : 1
-        }
+        let r_max = pcamera.z * Math.sin(pcamera.fieldOfView * Math.PI / 180 / 2)
+        z = (r > 0) ? (r_max / r) : 1
+        if (pcamera.fieldOfViewOrientation == PerspectiveCamera.Vertical && (width < height))
+            z = z * width / height
+        else if (pcamera.fieldOfViewOrientation == PerspectiveCamera.Horizontal && (height < width))
+            z = z * height / width
 
         rootNode.scale = Qt.vector3d(z, z, z)
         rootNode.position = Qt.vector3d(0, 0, 0)
@@ -69,11 +71,11 @@ Item {
             id: env
             clearColor: root.renderController.clearColor
             backgroundMode: SceneEnvironment.Color
-            antialiasingMode: (RenderSettings.antiAliasing === RenderSettings.No) ?
+            antialiasingMode: (root.antiAliasing === RenderSettings.No) ?
                                   SceneEnvironment.NoAA : SceneEnvironment.SSAA
-            antialiasingQuality: (RenderSettings.antiAliasing === RenderSettings.Medium)
+            antialiasingQuality: (root.antiAliasing === RenderSettings.Medium)
                                  ? SceneEnvironment.Medium
-                                 : ((RenderSettings.antiAliasing === RenderSettings.VeryHigh)
+                                 : ((root.antiAliasing === RenderSettings.VeryHigh)
                                     ? SceneEnvironment.VeryHigh
                                     : SceneEnvironment.High)
             lightProbe: Texture { source: "./textures/lightbox.ktx" }
@@ -87,18 +89,12 @@ Item {
            brightness: RenderSettings.additionalLight
         }
 
-        camera: RenderSettings.orthographicCamera ? ocamera : pcamera
-
-        OrthographicCamera {
-            id: ocamera
-            z: 3000
-        }
-
-        PerspectiveCamera {
+        camera: PerspectiveCamera {
             id: pcamera
             z: 3000
             fieldOfView: RenderSettings.fieldOfView
         }
+
 
         Node {
             id: rootNode
@@ -171,6 +167,7 @@ Item {
                         property bool isChrome     : model.modelData && model.modelData.isChrome
                         property bool isMetallic   : model.modelData && model.modelData.isMetallic
                         property bool isPearl      : model.modelData && model.modelData.isPearl
+                        property bool isTwoSided   : model.modelData && model.modelData.isTwoSided
                         property bool isTransparent: (color.a < 1)
                         property var textureData   : model.modelData ? model.modelData.textureData : null
 
@@ -181,7 +178,7 @@ Item {
                         baseColorMap: textureData ? texture : null
                         baseColor   : textureData ? "white" : color
 
-                        cullMode     : isTransparent ? Material.NoCulling          : Material.BackFaceCulling
+                        cullMode     : (isTransparent || isTwoSided) ? Material.NoCulling : Material.BackFaceCulling
                         depthDrawMode: isTransparent ? Material.NeverDepthDraw     : Material.AlwaysDepthDraw
                         alphaMode    : isTransparent ? PrincipledMaterial.Blend    : PrincipledMaterial.Opaque
                         //blendMode    : isTransparent ? PrincipledMaterial.Multiply : PrincipledMaterial.SourceOver
@@ -203,13 +200,19 @@ Item {
             Model {
                 id: lines
                 geometry: root.renderController.lineGeometry
-                instancing: RenderSettings.renderLines ? root.renderController.lines : null
-                visible: RenderSettings.renderLines
+                instancing: root.renderLines ? root.renderController.lines : null
+                visible: root.renderLines
                 depthBias: -10
 
                 materials: CustomMaterial {
                     property real customLineWidth: RenderSettings.lineThickness * rootNode.scale.x / 50
                     property size resolution: Qt.size(view.width, view.height)
+                    // vector4d instead of color: color uniforms get an sRGB->linear conversion,
+                    // but this has to match the raw sRGB instance colors
+                    property vector4d customEdgeColor: {
+                        let c = root.renderController.edgeColor
+                        return Qt.vector4d(c.r, c.g, c.b, c.a)
+                    }
 
                     cullMode: Material.BackFaceCulling
                     shadingMode: CustomMaterial.Unshaded
@@ -219,13 +222,12 @@ Item {
             }
         }
 
-        Timer {
+        FrameAnimation {
             id: animation
             running: root.renderController.tumblingAnimationActive
-            repeat: true
-            interval: 16
             onTriggered: {
-                rootNode.rotate(RenderSettings.tumblingAnimationAngle,
+                // tumblingAnimationAngle is per 60 Hz tick
+                rootNode.rotate(RenderSettings.tumblingAnimationAngle * frameTime * 60,
                                 RenderSettings.tumblingAnimationAxis, Node.LocalSpace)
             }
         }
@@ -236,16 +238,8 @@ Item {
         }
         Timer {
             interval: 2000
-            running: hovered.hovered && !moveHandler.active && !pinchHandler.active && !arcballHandler.active
+            running: hovered.hovered && !pinchHandler.active && !arcballHandler.active
             onTriggered: root.renderController.requestToolTip(hovered.point.scenePosition)
-        }
-
-        TapHandler {
-            acceptedButtons: Qt.RightButton
-            gesturePolicy: TapHandler.ReleaseWithinBounds
-            onSingleTapped: (eventPoint, button) => {
-                                root.renderController.requestContextMenu(eventPoint.scenePosition)
-                            }
         }
 
         TapHandler {
@@ -262,41 +256,13 @@ Item {
                      }
         }
 
-        DragHandler {
-            id: moveHandler
-
-            property vector3d pressPosition
-            property bool animationWasActive: false
-
-            acceptedButtons: Qt.RightButton
-            enabled: !arcballHandler.active && !pinchHandler.active
-
-            target: null
-
-            onActiveChanged: {
-                if (active) {
-                    animationWasActive = root.renderController.tumblingAnimationActive
-                    root.renderController.tumblingAnimationActive = false
-                    pressPosition = rootNode.position
-                } else {
-                    root.renderController.tumblingAnimationActive = animationWasActive
-                }
-            }
-            onActiveTranslationChanged: {
-                if (!active)
-                    return
-                //TODO: this is not correct for a perspective camera
-                let offset = Qt.vector3d(2 * activeTranslation.x, -2 * activeTranslation.y, 0)
-                rootNode.position = pressPosition.plus(offset)
-            }
-        }
         PinchHandler {
             id: pinchHandler
 
             property vector3d scaleStart
 
             target: null
-            enabled: !moveHandler.active && !arcballHandler.active
+            enabled: !arcballHandler.active
 
             onActiveChanged: {
                 if (active)
@@ -317,7 +283,7 @@ Item {
             property bool animationWasActive: false
 
             acceptedButtons: Qt.LeftButton
-            enabled: !moveHandler.active && !pinchHandler.active
+            enabled: !pinchHandler.active
 
             target: null
             cursorShape: Qt.ClosedHandCursor

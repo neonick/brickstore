@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 #include <cmath>
+#include <vector>
 
 #include <QtConcurrent>
+#include <QMutex>
 #include <QRandomGenerator>
 #include <QFile>
 #include <QFileInfo>
@@ -18,12 +20,25 @@
 #include "library.h"
 #include "part.h"
 #include "rendercontroller.h"
+#include "rendersettings.h"
+#include "smoothnormals.h"
 
 using namespace std::chrono_literals;
 
 namespace LDraw {
 
-QHash<const BrickLink::Color *, QImage> RenderController::s_materialTextureDatas;
+// glitter, speckle and the "not applicable" checkerboard get a generated texture
+static bool isTexturedColor(const BrickLink::Color *color)
+{
+    return color && (color->hasParticles() || (color->id() == 0));
+}
+
+// color 16 buffers (nullptr) always carry UVs: any textured color can become the model color
+// later without a geometry rebuild
+static bool needsUV(const BrickLink::Color *color)
+{
+    return !color || isTexturedColor(color);
+}
 
 
 RenderController::RenderController(QObject *parent)
@@ -46,6 +61,9 @@ RenderController::RenderController(QObject *parent)
     m_lineGeo->addAttribute(QQuick3DGeometry::Attribute::PositionSemantic, 0, QQuick3DGeometry::Attribute::F32Type);
     m_lineGeo->setVertexData(QByteArray::fromRawData(reinterpret_cast<const char *>(lineGeo.data()),
                                                      qsizetype(lineGeo.size() * sizeof(decltype(lineGeo)::value_type))));
+
+    connect(RenderSettings::inst(), &RenderSettings::smoothNormalsChanged,
+            this, &RenderController::regenerate);
 }
 
 RenderController::~RenderController()
@@ -133,16 +151,27 @@ void RenderController::setItemAndColor(const BrickLink::Item *item, const BrickL
     if ((item == m_item) && (!item || (color == m_color)))
         return;
 
+    if (color != m_color) {
+        m_color = color;
+        emit edgeColorChanged(edgeColor());
+    }
+
+    // color-only change: the geometry is color-independent, just update the materials
+    if ((item == m_item) && m_part) {
+        updateSurfaceColors();
+        emit itemOrColorChanged();
+        return;
+    }
+
     // new item
-    auto oldPart = std::move(m_part); // do not release immediately, as it might be re-used on color change
+    m_part.reset();
     m_item = item;
-    m_color = color;
 
     emit canRenderChanged(canRender());
 
     if (item) {
         LDraw::library()->partFromBrickLinkId(item->id())
-            .then(this, [this, item, color](const PartRef &part) {
+            .then(this, [this, item](const PartRef &part) {
             if (!part || (item != m_item))
                 return;
 
@@ -150,15 +179,24 @@ void RenderController::setItemAndColor(const BrickLink::Item *item, const BrickL
 
             emit canRenderChanged(canRender());
 
-            QtConcurrent::run(&RenderController::calculateRenderData, this, part, color)
-                .then(this, [this, color, part](RenderData data) {
-                    if ((part != m_part) || (color != m_color))
-                        return;
-                    applyRenderData(std::move(data));
-                });
+            regenerate();
         });
     }
     applyRenderData({});
+}
+
+void RenderController::regenerate()
+{
+    if (!m_part)
+        return;
+
+    QtConcurrent::run(&RenderController::calculateRenderData, m_part, m_color,
+                      RenderSettings::inst()->smoothNormals())
+        .then(this, [this, part = m_part](RenderData data) {
+            if (part != m_part)
+                return;
+            applyRenderData(std::move(data));
+        });
 }
 
 bool RenderController::canRender() const
@@ -166,40 +204,48 @@ bool RenderController::canRender() const
     return bool(m_part);
 }
 
-RenderController::RenderData RenderController::calculateRenderData(const PartRef &part, const BrickLink::Color *color)
+RenderController::RenderData RenderController::calculateRenderData(const PartRef &part, const BrickLink::Color *color,
+                                                                   bool smooth)
 {
     if (!part)
         return { };
 
-    QByteArray lineBuffer;
-    std::vector<std::unique_ptr<QmlRenderGeometry>> geos;
+    RenderData rd;
     QVector3D center;
     float radius = 0;
-    QHash<const BrickLink::Color *, QByteArray> surfaceBuffers;
+    QHash<SurfaceKey, QByteArray> surfaceBuffers;
 
-    fillVertexBuffers(part.get(), color, color, QMatrix4x4(), false, surfaceBuffers, lineBuffer);
+    fillVertexBuffers(part.get(), nullptr, QMatrix4x4(), false, true, surfaceBuffers, rd.lineBuffer);
+
+    if (smooth) {
+        QList<SmoothBuffer> smoothBuffers;
+        smoothBuffers.reserve(surfaceBuffers.size());
+        for (auto it = surfaceBuffers.begin(); it != surfaceBuffers.end(); ++it)
+            smoothBuffers.append({ &it.value(), (3 + 3 + (needsUV(it.key().first) ? 2 : 0)) * int(sizeof(float)) });
+        smoothNormals(smoothBuffers, rd.lineBuffer);
+    }
+
+    generateMaterialTextureImage(color); // pre-warm the cache off the GUI thread
 
     for (auto it = surfaceBuffers.cbegin(); it != surfaceBuffers.cend(); ++it) {
         const QByteArray &data = it.value();
         if (data.isEmpty())
             continue;
 
-        const BrickLink::Color *surfaceColor = it.key();
-        const bool isTextured = surfaceColor->hasParticles() || (surfaceColor->id() == 0);
+        const BrickLink::Color *surfaceColor = it.key().first;
+        const int stride = (3 + 3 + (needsUV(surfaceColor) ? 2 : 0)) * int(sizeof(float));
 
-        const int stride = (3 + 3 + (isTextured ? 2 : 0)) * int(sizeof(float));
-
-        auto geo = std::make_unique<QmlRenderGeometry>(surfaceColor);
+        generateMaterialTextureImage(surfaceColor); // pre-warm the cache off the GUI thread
 
         // calculate bounding box
-        static constexpr auto fmin = std::numeric_limits<float>::min();
+        static constexpr auto fmin = std::numeric_limits<float>::lowest();
         static constexpr auto fmax = std::numeric_limits<float>::max();
 
         QVector3D vmin = QVector3D(fmax, fmax, fmax);
         QVector3D vmax = QVector3D(fmin, fmin, fmin);
 
         for (int i = 0; i < data.size(); i += stride) {
-            auto v = reinterpret_cast<const float *>(it->constData() + i);
+            auto v = reinterpret_cast<const float *>(data.constData() + i);
             vmin = QVector3D(std::min(vmin.x(), v[0]), std::min(vmin.y(), v[1]), std::min(vmin.z(), v[2]));
             vmax = QVector3D(std::max(vmax.x(), v[0]), std::max(vmax.y(), v[1]), std::max(vmax.z(), v[2]));
         }
@@ -209,57 +255,38 @@ RenderController::RenderData RenderController::calculateRenderData(const PartRef
         float surfaceRadius = 0;
 
         for (int i = 0; i < data.size(); i += stride) {
-            auto v = reinterpret_cast<const float *>(it->constData() + i);
+            auto v = reinterpret_cast<const float *>(data.constData() + i);
             surfaceRadius = std::max(surfaceRadius, (surfaceCenter - QVector3D { v[0], v[1], v[2] }).lengthSquared());
         }
         surfaceRadius = std::sqrt(surfaceRadius);
 
-        geo->setPrimitiveType(QQuick3DGeometry::PrimitiveType::Triangles);
-        geo->setStride(stride);
-        geo->addAttribute(QQuick3DGeometry::Attribute::PositionSemantic, 0, QQuick3DGeometry::Attribute::F32Type);
-        geo->addAttribute(QQuick3DGeometry::Attribute::NormalSemantic, 3 * sizeof(float), QQuick3DGeometry::Attribute::F32Type);
-        if (isTextured) {
-            geo->addAttribute(QQuick3DGeometry::Attribute::TexCoord0Semantic, 6 * sizeof(float), QQuick3DGeometry::Attribute::F32Type);
-
-            auto texData = generateMaterialTextureData(surfaceColor);
-            texData->setParentItem(geo.get());  // 3D scene parent
-            texData->setParent(geo.get());      // owning parent
-            geo->setTextureData(texData.release());
-        }
-        geo->setBounds(vmin, vmax);
-        geo->setCenter(surfaceCenter);
-        geo->setRadius(surfaceRadius);
-        geo->setVertexData(data);
-
-        geos.push_back(std::move(geo));
+        rd.surfaces.emplace_back(surfaceColor, it.key().second, data, vmin, vmax, surfaceCenter,
+                                 surfaceRadius);
     }
 
-    for (const auto &geo : std::as_const(geos)) {
+    for (const auto &surface : std::as_const(rd.surfaces)) {
         // Merge all the bounding spheres. This is not perfect, but very, very close in most cases
-        const auto geoCenter = geo->center();
-        const auto geoRadius = geo->radius();
+        const auto surfaceCenter = surface.center;
+        const auto surfaceRadius = surface.radius;
 
         if (qFuzzyIsNull(radius)) { // first one
-            center = geoCenter;
-            radius = geoRadius;
+            center = surfaceCenter;
+            radius = surfaceRadius;
         } else {
-            QVector3D d = geoCenter - center;
+            QVector3D d = surfaceCenter - center;
             float l = d.length();
 
-            if ((l + radius) < geoRadius) { // the old one is inside the new one
-                center = geoCenter;
-                radius = geoRadius;
-            } else if ((l + geoRadius) > radius) { // the new one is NOT inside the old one -> we need to merge
-                float nr = (radius + l + geoRadius) / 2;
-                center = center + (geoCenter - center).normalized() * (nr - radius);
+            if ((l + radius) < surfaceRadius) { // the old one is inside the new one
+                center = surfaceCenter;
+                radius = surfaceRadius;
+            } else if ((l + surfaceRadius) > radius) { // the new one is NOT inside the old one -> we need to merge
+                float nr = (radius + l + surfaceRadius) / 2;
+                center = center + (surfaceCenter - center).normalized() * (nr - radius);
                 radius = nr;
             }
         }
     }
 
-    RenderData rd;
-    rd.lineBuffer = std::move(lineBuffer);
-    rd.geos = std::move(geos);
     rd.center = center;
     rd.radius = radius;
     return rd;
@@ -271,14 +298,39 @@ void RenderController::applyRenderData(RenderData &&data)
     if (!data.lineBuffer.isEmpty())
         m_lines->setBuffer(data.lineBuffer);
     m_lines->update();
-    qDeleteAll(m_geos);
-    m_geos.clear();
-    m_geos.reserve(qsizetype(data.geos.size()));
-    for (auto &geo : data.geos)
+
+    // build the new geometries before deleting the old ones: if the old ones were deleted
+    // first, the allocator could reuse their addresses, making the new surfaces list compare
+    // equal to the old one - Repeater3D would then skip the delegate rebuild and keep its
+    // references to the deleted geometries
+    QList<QmlRenderGeometry *> oldGeos;
+    std::swap(oldGeos, m_geos);
+    m_geos.reserve(qsizetype(data.surfaces.size()));
+
+    for (const auto &surface : std::as_const(data.surfaces)) {
+        const bool inherits = !surface.color;
+        const auto *color = inherits ? m_color : surface.color;
+        const int stride = (3 + 3 + (needsUV(surface.color) ? 2 : 0)) * int(sizeof(float));
+
+        auto geo = std::make_unique<QmlRenderGeometry>(color, inherits, surface.twoSided);
+        geo->setPrimitiveType(QQuick3DGeometry::PrimitiveType::Triangles);
+        geo->setStride(stride);
+        geo->addAttribute(QQuick3DGeometry::Attribute::PositionSemantic, 0, QQuick3DGeometry::Attribute::F32Type);
+        geo->addAttribute(QQuick3DGeometry::Attribute::NormalSemantic, 3 * sizeof(float), QQuick3DGeometry::Attribute::F32Type);
+        if (needsUV(surface.color))
+            geo->addAttribute(QQuick3DGeometry::Attribute::TexCoord0Semantic, 6 * sizeof(float), QQuick3DGeometry::Attribute::F32Type);
+        geo->setTextureData(createTextureData(color, geo.get()));
+        geo->setBounds(surface.boundsMin, surface.boundsMax);
+        geo->setCenter(surface.center);
+        geo->setRadius(surface.radius);
+        geo->setVertexData(surface.vertexData);
+
         m_geos.append(geo.release()); // m_geos is exposed to QML, so it has to stay a raw pointer list
-    data.geos.clear();
+    }
+    data.surfaces.clear();
 
     emit surfacesChanged();
+    qDeleteAll(oldGeos);
 
     if (m_center != data.center) {
         m_center = data.center;
@@ -289,6 +341,38 @@ void RenderController::applyRenderData(RenderData &&data)
         emit radiusChanged();
     }
     emit itemOrColorChanged();
+}
+
+// returns nullptr for colors without a generated texture; the texture data is parented to geo
+QQuick3DTextureData *RenderController::createTextureData(const BrickLink::Color *color, QmlRenderGeometry *geo)
+{
+    const QImage texImage = generateMaterialTextureImage(color);
+    if (texImage.isNull())
+        return nullptr;
+
+    auto texData = std::make_unique<QQuick3DTextureData>();
+    texData->setFormat(QQuick3DTextureData::RGBA8);
+    texData->setSize(texImage.size());
+    texData->setHasTransparency(color->ldrawColor().alpha() < 255);
+    texData->setTextureData(QByteArray { reinterpret_cast<const char *>(texImage.constBits()),
+                                         texImage.sizeInBytes() });
+    texData->setParentItem(geo);  // 3D scene parent
+    texData->setParent(geo);      // owning parent
+    return texData.release();
+}
+
+void RenderController::updateSurfaceColors()
+{
+    for (auto *geo : std::as_const(m_geos)) {
+        if (geo->inheritsModelColor())
+            geo->setModelColor(m_color, createTextureData(m_color, geo));
+    }
+}
+
+QColor RenderController::edgeColor() const
+{
+    const QColor c = m_color ? m_color->ldrawEdgeColor() : QColor();
+    return c.isValid() ? c : QColor(Qt::black);
 }
 
 std::vector<std::pair<float, float>> RenderController::uvMapToNearestPlane(const QVector3D &normal,
@@ -321,14 +405,17 @@ std::vector<std::pair<float, float>> RenderController::uvMapToNearestPlane(const
     return uv;
 }
 
-void RenderController::fillVertexBuffers(Part *part, const BrickLink::Color *modelColor,
-                                         const BrickLink::Color *baseColor,const QMatrix4x4 &matrix,
-                                         bool inverted, QHash<const BrickLink::Color *, QByteArray> &surfaceBuffers,
+void RenderController::fillVertexBuffers(Part *part, const BrickLink::Color *baseColor,
+                                         const QMatrix4x4 &matrix, bool inverted, bool cullingEnabled,
+                                         QHash<SurfaceKey, QByteArray> &surfaceBuffers,
                                          QByteArray &lineBuffer)
 {
     if (!part)
         return;
 
+    enum class Certification { Unknown, Certified, NotCertified };
+    Certification cert = Certification::Unknown;
+    bool localCull = true; // BFC CLIP / NOCLIP
     bool invertNext = false;
     bool ccw = true;
 
@@ -340,9 +427,10 @@ void RenderController::fillVertexBuffers(Part *part, const BrickLink::Color *mod
         memcpy(ptr, fs.begin(), size);
     };
 
-    auto mapColor = [&baseColor, &modelColor](int colorId) -> const BrickLink::Color * {
-        auto c = (colorId == 16) ? (baseColor ? baseColor : modelColor)
-                                 : BrickLink::core()->colorFromLDrawId(colorId);
+    auto mapColor = [&baseColor](int colorId) -> const BrickLink::Color * {
+        if (colorId == 16)
+            return baseColor; // nullptr: inherits the model color
+        auto c = BrickLink::core()->colorFromLDrawId(colorId);
         if (!c && colorId >= 256) {
             int newColorId = ((colorId - 256) & 0x0f);
             qCWarning(LogLDraw) << "Dithered colors are not supported, using only one:"
@@ -356,12 +444,12 @@ void RenderController::fillVertexBuffers(Part *part, const BrickLink::Color *mod
         return c;
     };
 
-    auto mapEdgeQColor = [&baseColor, &modelColor](int colorId) -> QColor {
+    auto mapEdgeQColor = [&baseColor](int colorId) -> QColor {
         if (colorId == 24) {
-            if (baseColor)
-                return baseColor->ldrawEdgeColor();
-            else if (modelColor)
-                return modelColor->ldrawEdgeColor();
+            if (!baseColor)
+                return { }; // invalid: the model's edge color, substituted in the line shader
+            const QColor c = baseColor->ldrawEdgeColor();
+            return c.isValid() ? c : QColor(Qt::black);
         } else if (auto *c = BrickLink::core()->colorFromLDrawId(colorId)) {
             return c->ldrawColor();
         }
@@ -373,18 +461,34 @@ void RenderController::fillVertexBuffers(Part *part, const BrickLink::Color *mod
         bool isBFCCommand = false;
         bool isBFCInvertNext = false;
 
+        // a file whose first operational line precedes any BFC statement is not certified
+        if ((cert == Certification::Unknown) && (e->type() != Element::Type::Comment)
+                && (e->type() != Element::Type::BfcCommand)) {
+            cert = Certification::NotCertified;
+        }
+
         switch (e->type()) {
         case Element::Type::BfcCommand: {
             const auto *be = static_cast<const BfcCommandElement *>(e);
+
+            // any BFC statement except NOCERTIFY implies CERTIFY
+            if (cert == Certification::Unknown)
+                cert = be->noCertify() ? Certification::NotCertified : Certification::Certified;
 
             if (be->invertNext()) {
                 invertNext = true;
                 isBFCInvertNext = true;
             }
+            if (be->certify() && !be->cw())
+                ccw = inverted; // plain CERTIFY implies CCW
             if (be->cw())
                 ccw = inverted ? false : true;
             if (be->ccw())
                 ccw = inverted ? true : false;
+            if (be->clip())
+                localCull = true;
+            if (be->noClip())
+                localCull = false;
 
             isBFCCommand = true;
             break;
@@ -392,21 +496,22 @@ void RenderController::fillVertexBuffers(Part *part, const BrickLink::Color *mod
         case Element::Type::Triangle: {
             const auto te = static_cast<const TriangleElement *>(e);
             const auto color = mapColor(te->color());
+            const bool twoSided = !cullingEnabled || (cert != Certification::Certified) || !localCull;
             const auto p = te->points();
             const auto p0m = matrix.map(p[0]);
             const auto p1m = matrix.map(ccw ? p[2] : p[1]);
             const auto p2m = matrix.map(ccw ? p[1] : p[2]);
             const auto n = QVector3D::normal(p0m, p1m, p2m);
 
-            if (color->hasParticles() || (color->id() == 0)) {
+            if (needsUV(color)) {
                 const auto uv = uvMapToNearestPlane(n, { p0m, p1m, p2m });
 
-                addFloatsToByteArray(surfaceBuffers[color], {
+                addFloatsToByteArray(surfaceBuffers[{ color, twoSided }], {
                     p0m.x(), p0m.y(), p0m.z(), n.x(), n.y(), n.z(), uv[0].first, uv[0].second,
                     p1m.x(), p1m.y(), p1m.z(), n.x(), n.y(), n.z(), uv[1].first, uv[1].second,
                     p2m.x(), p2m.y(), p2m.z(), n.x(), n.y(), n.z(), uv[2].first, uv[2].second });
             } else {
-                addFloatsToByteArray(surfaceBuffers[color], {
+                addFloatsToByteArray(surfaceBuffers[{ color, twoSided }], {
                     p0m.x(), p0m.y(), p0m.z(), n.x(), n.y(), n.z(),
                     p1m.x(), p1m.y(), p1m.z(), n.x(), n.y(), n.z(),
                     p2m.x(), p2m.y(), p2m.z(), n.x(), n.y(), n.z() });
@@ -416,6 +521,7 @@ void RenderController::fillVertexBuffers(Part *part, const BrickLink::Color *mod
         case Element::Type::Quad: {
             const auto qe = static_cast<const QuadElement *>(e);
             const auto color = mapColor(qe->color());
+            const bool twoSided = !cullingEnabled || (cert != Certification::Certified) || !localCull;
             const auto p = qe->points();
             const auto p0m = matrix.map(p[0]);
             const auto p1m = matrix.map(ccw ? p[3] : p[1]);
@@ -423,10 +529,10 @@ void RenderController::fillVertexBuffers(Part *part, const BrickLink::Color *mod
             const auto p3m = matrix.map(ccw ? p[1] : p[3]);
             const auto n = QVector3D::normal(p0m, p1m, p2m);
 
-            if (color->hasParticles() || (color->id() == 0)) {
+            if (needsUV(color)) {
                 const auto uv = uvMapToNearestPlane(n, { p0m, p1m, p2m, p3m });
 
-                addFloatsToByteArray(surfaceBuffers[color], {
+                addFloatsToByteArray(surfaceBuffers[{ color, twoSided }], {
                     p0m.x(), p0m.y(), p0m.z(), n.x(), n.y(), n.z(), uv[0].first, uv[0].second,
                     p1m.x(), p1m.y(), p1m.z(), n.x(), n.y(), n.z(), uv[1].first, uv[1].second,
                     p2m.x(), p2m.y(), p2m.z(), n.x(), n.y(), n.z(), uv[2].first, uv[2].second,
@@ -434,7 +540,7 @@ void RenderController::fillVertexBuffers(Part *part, const BrickLink::Color *mod
                     p3m.x(), p3m.y(), p3m.z(), n.x(), n.y(), n.z(), uv[3].first, uv[3].second,
                     p0m.x(), p0m.y(), p0m.z(), n.x(), n.y(), n.z(), uv[0].first, uv[0].second });
             } else {
-                addFloatsToByteArray(surfaceBuffers[color], {
+                addFloatsToByteArray(surfaceBuffers[{ color, twoSided }], {
                     p0m.x(), p0m.y(), p0m.z(), n.x(), n.y(), n.z(),
                     p1m.x(), p1m.y(), p1m.z(), n.x(), n.y(), n.z(),
                     p2m.x(), p2m.y(), p2m.z(), n.x(), n.y(), n.z(),
@@ -468,25 +574,33 @@ void RenderController::fillVertexBuffers(Part *part, const BrickLink::Color *mod
             const auto pe = static_cast<const PartElement *>(e);
             bool matrixReversed = (pe->matrix().determinant() < 0);
 
-            fillVertexBuffers(pe->part().get(), modelColor, mapColor(pe->color()), matrix * pe->matrix(),
-                              inverted ^ invertNext ^ matrixReversed, surfaceBuffers, lineBuffer);
+            fillVertexBuffers(pe->part().get(), mapColor(pe->color()), matrix * pe->matrix(),
+                              inverted ^ invertNext ^ matrixReversed,
+                              cullingEnabled && (cert == Certification::Certified) && localCull,
+                              surfaceBuffers, lineBuffer);
             break;
         }
         default:
             break;
         }
 
-        if (!isBFCCommand || !isBFCInvertNext)
+        // INVERTNEXT survives intervening comments and applies to the next type 1 line
+        if ((e->type() != Element::Type::Comment) && (!isBFCCommand || !isBFCInvertNext))
             invertNext = false;
     }
 }
 
-std::unique_ptr<QQuick3DTextureData> RenderController::generateMaterialTextureData(const BrickLink::Color *color)
+QImage RenderController::generateMaterialTextureImage(const BrickLink::Color *color)
 {
-    static constexpr int GeneratorVersion = 1;
+    static constexpr int GeneratorVersion = 2; // v1 PNGs were saved with red/blue swapped
 
-    if (color && (color->hasParticles() || color->id() == 0)) {
-        QImage texImage = s_materialTextureDatas.value(color);
+    if (isTexturedColor(color)) {
+        // shared between all controllers' worker threads
+        static QMutex cacheMutex;
+        static QHash<const BrickLink::Color *, QImage> cache;
+        QMutexLocker locker(&cacheMutex);
+
+        QImage texImage = cache.value(color);
 
         if (texImage.isNull()) {
             QString cacheName;
@@ -592,22 +706,18 @@ std::unique_ptr<QQuick3DTextureData> RenderController::generateMaterialTextureDa
                     p.drawPixmapFragments(fragments.constData(), int(fragments.count()), particle);
                     p.end();
 
-                    texImage = img.copy(delta, delta, texSize, texSize).rgbSwapped()
+                    texImage = img.copy(delta, delta, texSize, texSize)
                                    .scaled(texSize / 2, texSize / 2, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
                 }
                 QDir(QFileInfo(cacheFile).absolutePath()).mkpath(u"."_qs);
                 texImage.save(cacheFile);
             }
-            s_materialTextureDatas.insert(color, texImage);
+            // the RGBA8 texture upload needs RGBA byte order and straight alpha
+            if (texImage.format() != QImage::Format_RGBA8888)
+                texImage = texImage.convertToFormat(QImage::Format_RGBA8888);
+            cache.insert(color, texImage);
         }
-
-        auto texData = std::make_unique<QQuick3DTextureData>();
-        texData->setFormat(QQuick3DTextureData::RGBA8);
-        texData->setSize(texImage.size());
-        texData->setHasTransparency(color->ldrawColor().alpha() < 255);
-        texData->setTextureData(QByteArray { reinterpret_cast<const char *>(texImage.constBits()),
-                                             texImage.sizeInBytes() });
-        return texData;
+        return texImage;
     }
     return { };
 }

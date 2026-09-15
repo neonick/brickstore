@@ -62,6 +62,7 @@
 #include "utility/exception.h"
 #include "common/systeminfo.h"
 #include "utility/transfer.h"
+#include "utility/utility.h"
 #include "common/undo.h"
 #include "common/sentryinterface.h"
 #include "scanner/core.h"
@@ -69,6 +70,7 @@
 
 #if defined(Q_OS_ANDROID)
 #  include <dlfcn.h>
+#  include <cstdlib>
 #endif
 
 #if defined(Q_OS_UNIX) || defined(Q_CC_MINGW)
@@ -174,6 +176,11 @@ void Application::init()
     qInfo() << "Android app is side-loaded:" << sideLoaded;
 #  endif
     if (!sideLoaded)
+        updateMode = CheckForUpdates::Mode::NotifyAfterUpdate;
+#elif defined(Q_OS_WINDOWS)
+    bool packaged = Utility::Windows::isPackaged();
+    qInfo() << "Windows app is MSIX packaged:" << packaged;
+    if (packaged)
         updateMode = CheckForUpdates::Mode::NotifyAfterUpdate;
 #endif
     CheckForUpdates::inst()->initialize(gitHubUrl(), updateMode);
@@ -578,10 +585,12 @@ QCoro::Task<bool> Application::closeAllDocuments()
 
 Application::~Application()
 {
-    delete AppStatistics::inst();
     delete CheckForUpdates::inst();
     delete BrickLink::core();
     delete LDraw::library();
+    // the cache worker threads report into AppStatistics while draining their queues, and inst()
+    // would recreate the singleton from the wrong thread: destroy it after everything using it
+    delete AppStatistics::inst();
     delete SystemInfo::inst();
     delete Currency::inst();
 //    delete DocumentList::inst();
@@ -591,6 +600,20 @@ Application::~Application()
         qInstallMessageHandler(m_defaultMessageHandler);
 
     s_inst = nullptr;
+
+#if defined(Q_OS_ANDROID)
+    // ~QGuiApplication destroys QPlatformMediaIntegration, whose Android backend blocks in
+    // QtCameraAvailabilityListener.cleanup() on a job posted to the UI thread. If Android started
+    // the teardown, that thread is parked in terminateQtNativeApplication() waiting for us to exit,
+    // so both sides wait forever and Android kills the app with an ANR (Sentry BRICKSTORE-322).
+    // Skipping the teardown costs nothing: it only frees memory and destroys the platform plugin in
+    // a process that is being killed either way, and main() has already joined the global thread
+    // pool. _Exit() and not exit(), because the scene graph render thread is still running.
+    // Gate this on QT_VERSION once the Qt-side fix has landed.
+    shutdownSentry();
+    std::_Exit(0);
+#endif
+
     delete m_app;
 
     shutdownSentry();

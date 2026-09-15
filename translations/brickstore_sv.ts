@@ -1105,7 +1105,7 @@
 <context>
     <name>Application</name>
     <message>
-        <location filename="../src/common/application.cpp" line="+195"/>
+        <location filename="../src/common/application.cpp" line="+202"/>
         <source>Your installation is broken: image format plugins are missing!</source>
         <translation>Din installation är trasig: Bildformatets plugin saknas!</translation>
     </message>
@@ -1195,7 +1195,7 @@
         <translation>Troligtvis har din token gått ut: du kan klicka på &lt;i&gt;Försök igen&lt;/i&gt; för att öppna Inställningar och förnya den.</translation>
     </message>
     <message>
-        <location line="+409"/>
+        <location line="+425"/>
         <source>No valid BrickLink access token found.&lt;br /&gt;&lt;br /&gt;Do you want to change the settings now?</source>
         <translation>Ingen giltig BrickLink åtkomsttoken hittades.&lt;br /&gt;&lt;br /&gt;Vill du ändra dessa inställningar nu?</translation>
     </message>
@@ -1692,7 +1692,7 @@
         <translation>BrickStore uppdaterades:</translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+99"/>
         <source>Version information is not available.</source>
         <translation>Versionsinformation finns inte tillgängligt.</translation>
     </message>
@@ -1711,7 +1711,7 @@
         <translation>Det finns en nyare version än nuvarande installerat program:</translation>
     </message>
     <message>
-        <location line="-96"/>
+        <location line="-93"/>
         <source>Changes:</source>
         <translation>Ändringar:</translation>
     </message>
@@ -2411,8 +2411,12 @@
     </message>
     <message>
         <location line="+19"/>
+        <source>Save File</source>
+        <translation>Spara fil</translation>
+    </message>
+    <message>
         <source>Save File as</source>
-        <translation>Spara fil som</translation>
+        <translation type="vanished">Spara fil som</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -4080,14 +4084,26 @@
 <context>
     <name>LDraw::RenderWidget</name>
     <message>
-        <location filename="../src/ldraw/renderwidget.cpp" line="+172"/>
         <source>Hold left button: Rotate
 Hold right button: Move
 Mouse wheel: Zoom
 Double click: Reset camera
 Right click: Menu</source>
-        <translation>Håll nere vänster knapp: Rotera
+        <translation type="vanished">Håll nere vänster knapp: Rotera
 Håll nere höger knapp: Flytta
+Musens hjul: Zooma
+Dubbelklicka: Återställ kameran
+Högerklicka: Meny</translation>
+    </message>
+    <message>
+        <location filename="../src/ldraw/renderwidget.cpp" line="+166"/>
+        <source>Hold left button: Rotate
+Pinch gesture: Zoom
+Mouse wheel: Zoom
+Double click: Reset camera
+Right click: Menu</source>
+        <translation>Håll nere vänster knapp: Rotera
+Nypgest: Zooma
 Musens hjul: Zooma
 Dubbelklicka: Återställ kameran
 Högerklicka: Meny</translation>
@@ -4103,7 +4119,7 @@ Högerklicka: Meny</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/desktop/mainwindow.cpp" line="+376"/>
+        <location filename="../src/desktop/mainwindow.cpp" line="+380"/>
         <source>Toolbar</source>
         <translation>Verktygsfält</translation>
     </message>
@@ -4513,17 +4529,16 @@ Högerklicka: Meny</translation>
 <context>
     <name>PictureWidget</name>
     <message>
-        <location filename="../src/desktop/picturewidget.cpp" line="+165"/>
+        <location filename="../src/desktop/picturewidget.cpp" line="+342"/>
         <source>PNG Image</source>
         <translation>PNG bild</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Save image as</source>
-        <translation>Spara bild som</translation>
+        <translation type="vanished">Spara bild som</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="-136"/>
         <source>Update</source>
         <translation>Uppdatera</translation>
     </message>
@@ -4533,18 +4548,31 @@ Högerklicka: Meny</translation>
         <translation>Centrera vy</translation>
     </message>
     <message>
-        <location line="+23"/>
-        <source>3D render settings...</source>
+        <location line="+26"/>
+        <source>3D Render Settings...</source>
         <translation>3 renderings inställningar...</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Copy image</source>
+        <translation type="vanished">Kopiera bild</translation>
+    </message>
+    <message>
+        <source>Save image as...</source>
+        <translation type="vanished">Spara bild som...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>3D Screenshot...</source>
+        <translation>3D-skärmbild...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copy Image</source>
         <translation>Kopiera bild</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Save image as...</source>
+        <source>Save Image as...</source>
         <translation>Spara bild som...</translation>
     </message>
     <message>
@@ -4563,7 +4591,17 @@ Högerklicka: Meny</translation>
         <translation>Visa Partier (Lots) som är till salu på BrickLink...</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+107"/>
+        <source>Save Image</source>
+        <translation>Spara bild</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Failed to save the image to %1.</source>
+        <translation>Misslyckades spara bilden till filen %1.</translation>
+    </message>
+    <message>
+        <location line="+23"/>
         <source>Please wait... updating</source>
         <translation>Var vänlig vänta... uppdaterar</translation>
     </message>
@@ -4974,7 +5012,7 @@ Högerklicka: Meny</translation>
 <context>
     <name>QmlBrickStore</name>
     <message>
-        <location filename="../src/common/qmlapi.cpp" line="+335"/>
+        <location filename="../src/common/qmlapi.cpp" line="+339"/>
         <source>Save File</source>
         <translation>Spara fil</translation>
     </message>
@@ -5009,11 +5047,59 @@ Högerklicka: Meny</translation>
     </message>
 </context>
 <context>
+    <name>RenderImageDialog</name>
+    <message>
+        <location filename="../src/desktop/renderimagedialog.ui" line="+14"/>
+        <source>Screenshot</source>
+        <translation>Skärmbild</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Size</source>
+        <translation>Storlek</translation>
+    </message>
+    <message>
+        <location line="+79"/>
+        <source>Background</source>
+        <translation>Bakgrund</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Transparent</source>
+        <translation>Transparent</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>White</source>
+        <translation>Vit</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Black</source>
+        <translation>Svart</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Border</source>
+        <translation>Marginal</translation>
+    </message>
+    <message>
+        <location filename="../src/desktop/renderimagedialog.cpp" line="+18"/>
+        <source>Lock the aspect ratio</source>
+        <translation>Lås bildförhållandet</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copy</source>
+        <translation>Kopiera</translation>
+    </message>
+</context>
+<context>
     <name>RenderSettingsDialog</name>
     <message>
         <location filename="../src/desktop/rendersettingsdialog.ui" line="+14"/>
         <source>3D Render Settings</source>
-        <translation>3D Renderings inställningar</translation>
+        <translation>3D-renderingsinställningar</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -5021,32 +5107,23 @@ Högerklicka: Meny</translation>
         <translation>Allmänt</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>Camera</source>
-        <translation>Kamera</translation>
+        <translation type="vanished">Kamera</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Orthographic</source>
-        <translation>Ortografisk</translation>
+        <translation type="vanished">Ortografisk</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Perspective</source>
-        <translation>Perspektiv</translation>
+        <translation type="vanished">Perspektiv</translation>
     </message>
     <message>
-        <location line="+28"/>
         <source>Field of view</source>
-        <translation>Synfält</translation>
+        <translation type="vanished">Synfält</translation>
     </message>
     <message>
-        <location line="+23"/>
-        <source> °</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location line="+21"/>
+        <location line="+54"/>
         <source>Lines</source>
         <translation>Linjer</translation>
     </message>
@@ -5063,32 +5140,24 @@ Högerklicka: Meny</translation>
     <message>
         <location line="+28"/>
         <source> px</source>
-        <translation></translation>
+        <translation> px</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>Animation</source>
-        <translation>Animering</translation>
+        <translation type="vanished">Animering</translation>
     </message>
     <message>
-        <location line="+28"/>
-        <source> ° / tick</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location line="+15"/>
         <source>Debug</source>
-        <translation>Felsöka</translation>
+        <translation type="vanished">Felsöka</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Show bounding spheres</source>
-        <translation>Visa avgränsade sfärer</translation>
+        <translation type="vanished">Visa avgränsade sfärer</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="-87"/>
         <source>Anti-Aliasing</source>
-        <translation></translation>
+        <translation>Kantutjämning</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -5108,22 +5177,32 @@ Högerklicka: Meny</translation>
     <message>
         <location line="+5"/>
         <source>Very high</source>
-        <translation>Väldigt högt</translation>
+        <translation>Mycket hög</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+8"/>
+        <source>Surfaces</source>
+        <translation>Ytor</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Smoothly curved</source>
+        <translation>Mjukt böjda</translation>
+    </message>
+    <message>
+        <location line="+81"/>
         <source>Lighting</source>
-        <translation>Blixt</translation>
+        <translation>Belysning</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Enable</source>
-        <translation>Aktiverad</translation>
+        <translation>Aktivera</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Realistic Lighting</source>
-        <translation>Realistisk blixt</translation>
+        <translation>Realistisk belysning</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -5133,7 +5212,7 @@ Högerklicka: Meny</translation>
     <message>
         <location line="+45"/>
         <source>Ambient Occlusion</source>
-        <translation></translation>
+        <translation>Ambient ocklusion</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -5148,7 +5227,7 @@ Högerklicka: Meny</translation>
     <message>
         <location line="+23"/>
         <source>Distance</source>
-        <translation>Distans</translation>
+        <translation>Avstånd</translation>
     </message>
     <message>
         <location line="+70"/>
@@ -5168,7 +5247,7 @@ Högerklicka: Meny</translation>
     <message>
         <location line="+7"/>
         <source>Roughness</source>
-        <translation>Hårdhet</translation>
+        <translation>Ojämnhet</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -5188,7 +5267,7 @@ Högerklicka: Meny</translation>
     <message>
         <location line="+39"/>
         <source>Pearl</source>
-        <translation>Pärlig</translation>
+        <translation>Pärlglans</translation>
     </message>
 </context>
 <context>
