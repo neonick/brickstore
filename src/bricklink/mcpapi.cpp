@@ -637,7 +637,7 @@ QString CatalogPictureMcpTool::name() const
 QString CatalogPictureMcpTool::description() const
 {
     return u"Return the catalog picture of an item in a given color as a PNG image. "
-           u"If the image is not cached, it is fetched from BrickLink, which may take "
+           u"If the image is not cached, it is fetched from the Neo Bricks image storage, which may take "
            u"a few seconds."_s;
 }
 

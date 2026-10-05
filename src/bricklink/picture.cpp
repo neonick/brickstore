@@ -368,9 +368,28 @@ void PictureCache::updatePicture(const PictureRef &pic, bool highPriority)
 
     pic->setUpdateStatus(UpdateStatus::Updating);
 
-    uint colorId = pic->color() ? pic->color()->id() : 0;
-    QString url = u"https://img.bricklink.com/ItemImage/" + QChar::fromLatin1(pic->item()->itemTypeId())
-                  + u"N/" + QString::number(colorId) + u'/' + QString::fromLatin1(pic->item()->id()) + u".png";
+    QString path;
+    switch (pic->item()->itemTypeId()) {
+    case 'P': {
+        uint colorId = pic->color() ? pic->color()->id() : 0;
+        path = u"parts/"_qs + (colorId ? QString::number(colorId) : u"nocolor"_qs) + u'/';
+        break;
+    }
+    case 'M': path = u"minifigs/"_qs; break;
+    case 'S': path = u"sets/"_qs; break;
+    case 'I': path = u"instructions/"_qs; break;
+    case 'O': path = u"boxes/"_qs; break;
+    case 'B': path = u"books/"_qs; break;
+    case 'C': path = u"catalogs/"_qs; break;
+    case 'G': path = u"gear/"_qs; break;
+    default:
+        pic->setUpdateStatus(UpdateStatus::UpdateFailed);
+        emit pictureUpdated(pic);
+        return;
+    }
+    const auto itemId = QUrl::toPercentEncoding(QString::fromLatin1(pic->item()->id()));
+    QString url = u"https://91c81144-6cba-4438-af09-3efaa286c93f.s3.twcstorage.ru/"_qs
+                  + path + QString::fromLatin1(itemId) + u".webp";
 
     pic->m_transferJob = TransferJob::get(url);
     // the job owns a reference, so the picture cannot go away while it is being downloaded
@@ -669,11 +688,16 @@ void PictureCachePrivate::transferJobFinished(TransferJob *j, const PictureRef &
             m_cache.setObjectCost(cacheKey(pic->item(), pic->color()), pic->cost());
 
             save(pic);
+        } else {
+            pic->setUpdateStatus(UpdateStatus::UpdateFailed);
         }
+    } else if ((j->responseCode() == 403) || (j->responseCode() == 404)) {
+        // S3 reports a missing public object as 403. Remember the check, including an empty
+        // image, so subsequent loads wait for the regular refresh interval. Keep an older image.
+        pic->setLastUpdated(QDateTime::currentDateTime());
+        pic->setUpdateStatus(UpdateStatus::Ok);
+        save(pic);
     } else {
-        if (j->responseCode() == 404)
-            save(pic);
-
         pic->setUpdateStatus(UpdateStatus::UpdateFailed);
     }
 
