@@ -61,12 +61,13 @@ Config::Config()
 
     m_mcpPermissions = McpPermissions::fromInt(value(u"MCP/Permissions"_qs, 0).toInt());
 
-    try {
-        auto utf8at = CredentialsManager::load(u"BrickStore"_qs, u"BrickLink-Access-Token"_qs);
-        m_brickLinkAccessToken = QString::fromUtf8(utf8at);
-    } catch (const Exception &e) {
-        qWarning() << "Failed to load BrickLink access token:" << e.errorString();
-    }
+    const auto accountEnabled = value(u"BrickLink/AccountEnabled"_qs);
+    if (!accountEnabled.isValid() || accountEnabled.toBool())
+        loadBrickLinkAccessToken();
+    m_brickLinkAccountEnabled = accountEnabled.isValid() ? accountEnabled.toBool()
+                                                       : !m_brickLinkAccessToken.isEmpty();
+    if (!accountEnabled.isValid())
+        setValue(u"BrickLink/AccountEnabled"_qs, m_brickLinkAccountEnabled);
 
     const auto passwordKey = u"BrickLink/Login/Password"_qs;
     // always delete a legacy password
@@ -564,6 +565,34 @@ void Config::setPinnedCategoryIds(const QSet<uint> &categories)
 QString Config::brickLinkAccessToken() const
 {
     return m_brickLinkAccessToken;
+}
+
+void Config::loadBrickLinkAccessToken()
+{
+    try {
+        auto utf8at = CredentialsManager::load(u"BrickStore"_qs, u"BrickLink-Access-Token"_qs);
+        m_brickLinkAccessToken = QString::fromUtf8(utf8at);
+    } catch (const Exception &e) {
+        qWarning() << "Failed to load BrickLink access token:" << e.errorString();
+    }
+}
+
+bool Config::brickLinkAccountEnabled() const
+{
+    return m_brickLinkAccountEnabled;
+}
+
+void Config::setBrickLinkAccountEnabled(bool enabled)
+{
+    if (m_brickLinkAccountEnabled != enabled) {
+        if (enabled && m_brickLinkAccessToken.isEmpty()) {
+            loadBrickLinkAccessToken();
+            emit brickLinkAccessTokenChanged();
+        }
+        m_brickLinkAccountEnabled = enabled;
+        setValue(u"BrickLink/AccountEnabled"_qs, enabled);
+        emit brickLinkAccountEnabledChanged();
+    }
 }
 
 void Config::setBrickLinkAccessToken(const QString &accessToken)

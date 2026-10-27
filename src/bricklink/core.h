@@ -155,6 +155,7 @@ private:
     Transfer *                 m_transfer = nullptr;
     Transfer *                 m_authenticatedTransfer = nullptr;
     bool                       m_authenticated = false;
+    quint64                    m_authenticationGeneration = 0;
     QString                    m_accessToken;
     QByteArray                 m_sessionToken;
     TransferJob *              m_loginJob = nullptr;

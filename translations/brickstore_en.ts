@@ -918,7 +918,7 @@
 <context>
     <name>AddItemDialog</name>
     <message>
-        <location filename="../src/desktop/additemdialog.cpp" line="+482"/>
+        <location filename="../src/desktop/additemdialog.cpp" line="+489"/>
         <source>Add Items to %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1166,7 +1166,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-283"/>
+        <location line="+147"/>
+        <source>This feature requires a connected BrickLink account. You can work with local documents and the catalog without an account.&lt;br /&gt;&lt;br /&gt;Do you want to connect an account in Settings?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-430"/>
         <source>(empty)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1176,12 +1181,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+427"/>
-        <source>No valid BrickLink access token found.&lt;br /&gt;&lt;br /&gt;Do you want to change the settings now?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+23"/>
+        <location line="+452"/>
         <source>Update Database</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1336,7 +1336,7 @@
 <context>
     <name>BrickLink::Core</name>
     <message>
-        <location filename="../src/bricklink/core.cpp" line="+302"/>
+        <location filename="../src/bricklink/core.cpp" line="+306"/>
         <source>Data directory &apos;%1&apos; is not both read- and writable.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2922,6 +2922,7 @@
     </message>
     <message>
         <location line="+235"/>
+        <location line="+1"/>
         <source>Any</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2929,7 +2930,7 @@
 <context>
     <name>DocumentStatistics</name>
     <message>
-        <location line="-2453"/>
+        <location line="-2454"/>
         <source>min.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3089,7 +3090,7 @@
 <context>
     <name>FilterWidget</name>
     <message>
-        <location line="+426"/>
+        <location line="+430"/>
         <source>Filter</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4263,7 +4264,7 @@ Right click: Menu</source>
 <context>
     <name>PictureWidget</name>
     <message>
-        <location filename="../src/desktop/picturewidget.cpp" line="+206"/>
+        <location filename="../src/desktop/picturewidget.cpp" line="+325"/>
         <source>Update</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4303,7 +4304,7 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+107"/>
+        <location line="+116"/>
         <source>Save Image</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4318,12 +4319,12 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-170"/>
+        <location line="-179"/>
         <source>Center view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+136"/>
+        <location line="+145"/>
         <source>PNG Image</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4975,7 +4976,7 @@ Right click: Menu</source>
 <context>
     <name>Scanner::Capture</name>
     <message>
-        <location filename="../src/scanner/capture.cpp" line="+165"/>
+        <location filename="../src/scanner/capture.cpp" line="+181"/>
         <source>Scanning failed</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5477,12 +5478,12 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1470"/>
+        <location line="+1486"/>
         <source>Interface</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1423"/>
+        <location line="-1439"/>
         <source>Document Directory</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5542,7 +5543,7 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+174"/>
         <source>Automatically update cached data</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5566,11 +5567,6 @@ Right click: Menu</source>
     <message>
         <location line="+65"/>
         <source>Reset to defaults</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-227"/>
-        <source>BrickLink Login</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5614,7 +5610,7 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+133"/>
+        <location line="+134"/>
         <source>The MCP server is running on port %1.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5634,7 +5630,7 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+82"/>
         <source>Not a valid LDraw installation</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5644,7 +5640,7 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/desktop/settingsdialog.ui" line="+116"/>
+        <location filename="../src/desktop/settingsdialog.ui" line="-111"/>
         <source>BrickLink database, if older than</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5660,7 +5656,7 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/desktop/settingsdialog.cpp" line="-428"/>
+        <location filename="../src/desktop/settingsdialog.cpp" line="-432"/>
         <source>LDraw directory location</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5671,7 +5667,7 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1404"/>
+        <location line="-1420"/>
         <source>Parting out items</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5751,7 +5747,19 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+77"/>
+        <location line="+36"/>
+        <location filename="../src/mobile/SettingsDialog.qml" line="+181"/>
+        <source>No BrickLink account is needed for local documents, the catalog, pictures or price guides. Connect an account only to import your BrickLink orders, store inventory, shopping carts or wanted lists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location filename="../src/mobile/SettingsDialog.qml" line="+5"/>
+        <source>Connect a BrickLink account (optional)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+47"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Go to &lt;a href=&quot;https://bricklink.com/v3/brickstore-access-management.page&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#3daee9;&quot;&gt;https://bricklink.com/v3/brickstore-access-management.page&lt;/span&gt;&lt;/a&gt;, click &lt;span style=&quot; font-weight:700;&quot;&gt;Renew Token&lt;/span&gt;, then &lt;span style=&quot; font-weight:700;&quot;&gt;Copy to Clipboard&lt;/span&gt;. Finally 📋 &lt;span style=&quot; font-weight:700;&quot;&gt;Paste&lt;/span&gt; it here above.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5884,7 +5892,7 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/desktop/settingsdialog.ui" line="-1124"/>
+        <location filename="../src/desktop/settingsdialog.ui" line="-1140"/>
         <source>On crashes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5894,7 +5902,7 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+788"/>
+        <location line="+804"/>
         <source>Use an existing LDraw installation</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5904,8 +5912,8 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-814"/>
-        <location line="+1231"/>
+        <location line="-830"/>
+        <location line="+1247"/>
         <source>Toolbar</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5915,8 +5923,8 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-862"/>
-        <location filename="../src/mobile/SettingsDialog.qml" line="+113"/>
+        <location line="-878"/>
+        <location filename="../src/mobile/SettingsDialog.qml" line="-73"/>
         <source>Theme</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5958,13 +5966,13 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+92"/>
         <source>Price-guide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/desktop/settingsdialog.ui" line="+342"/>
-        <location filename="../src/mobile/SettingsDialog.qml" line="-77"/>
+        <location filename="../src/mobile/SettingsDialog.qml" line="-90"/>
         <source>Large</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5974,13 +5982,13 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+614"/>
-        <location filename="../src/mobile/SettingsDialog.qml" line="+39"/>
+        <location line="+630"/>
+        <location filename="../src/mobile/SettingsDialog.qml" line="+51"/>
         <source>Access Token</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mobile/SettingsDialog.qml" line="+31"/>
+        <location filename="../src/mobile/SettingsDialog.qml" line="+32"/>
         <source>You can get your Token from &lt;a href=&quot;https://bricklink.com/v3/brickstore-access-management.page&quot;&gt;https://bricklink.com/v3/brickstore-access-management.page&lt;/a&gt;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6243,7 +6251,7 @@ Right click: Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+119"/>
+        <location line="+137"/>
         <source>Go to the next difference</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6365,6 +6373,47 @@ Right click: Menu</source>
     <message>
         <location filename="../src/desktop/mainwindow_p.h" line="-257"/>
         <source>No windows</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>classic-print-script.bs</name>
+    <message>
+        <location filename="../extensions/classic-print-script.bs.qml" line="+11"/>
+        <source>Print: Classic layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>lego-pickabrick-export.bs</name>
+    <message>
+        <location filename="../extensions/lego-pickabrick-export.bs.qml" line="+24"/>
+        <source>Export: Lego Pick a Brick CSV...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Export: Lego Pick a Brick JSON...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+90"/>
+        <source>Exporting to Lego Pick a Brick...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Lego Pick a Brick CSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Lego Pick a Brick JSON</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>Checking Lego Pick a Brick... %1 / %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

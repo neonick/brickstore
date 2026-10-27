@@ -1167,7 +1167,12 @@
         <translation>Не удалось загрузить обновление библиотеки LDraw</translation>
     </message>
     <message>
-        <location line="-283"/>
+        <location line="+147"/>
+        <source>This feature requires a connected BrickLink account. You can work with local documents and the catalog without an account.&lt;br /&gt;&lt;br /&gt;Do you want to connect an account in Settings?</source>
+        <translation>Эта функция требует подключения аккаунта BrickLink. Для работы с локальными документами и каталогом аккаунт не нужен.&lt;br /&gt;&lt;br /&gt;Подключить аккаунт в настройках?</translation>
+    </message>
+    <message>
+        <location line="-430"/>
         <source>(empty)</source>
         <translation>(пусто)</translation>
     </message>
@@ -1177,12 +1182,11 @@
         <translation>Не удалось войти в BrickLink с токеном доступа &lt;tt&gt;%1&lt;/tt&gt;</translation>
     </message>
     <message>
-        <location line="+427"/>
         <source>No valid BrickLink access token found.&lt;br /&gt;&lt;br /&gt;Do you want to change the settings now?</source>
-        <translation>Действующий токен доступа BrickLink не найден.&lt;br /&gt;&lt;br /&gt;Открыть настройки сейчас?</translation>
+        <translation type="vanished">Действующий токен доступа BrickLink не найден.&lt;br /&gt;&lt;br /&gt;Открыть настройки сейчас?</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+452"/>
         <source>Update Database</source>
         <translation>Обновить базу данных</translation>
     </message>
@@ -1338,7 +1342,7 @@
 <context>
     <name>BrickLink::Core</name>
     <message>
-        <location filename="../src/bricklink/core.cpp" line="+302"/>
+        <location filename="../src/bricklink/core.cpp" line="+306"/>
         <source>Data directory &apos;%1&apos; is not both read- and writable.</source>
         <translation>Нет доступа на чтение и запись в каталог данных «%1».</translation>
     </message>
@@ -5508,12 +5512,12 @@ Right click: Menu</source>
         <translation>Валюта по умолчанию</translation>
     </message>
     <message>
-        <location line="+1470"/>
+        <location line="+1486"/>
         <source>Interface</source>
         <translation>Интерфейс</translation>
     </message>
     <message>
-        <location line="-1423"/>
+        <location line="-1439"/>
         <source>Document Directory</source>
         <translation>Каталог документов</translation>
     </message>
@@ -5573,7 +5577,7 @@ Right click: Menu</source>
         <translation>Изменяется колесом мыши и жестом масштабирования</translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+174"/>
         <source>Automatically update cached data</source>
         <translation>Автоматически обновлять кешированные данные</translation>
     </message>
@@ -5600,9 +5604,8 @@ Right click: Menu</source>
         <translation>Восстановить значения по умолчанию</translation>
     </message>
     <message>
-        <location line="-227"/>
         <source>BrickLink Login</source>
-        <translation>Вход в BrickLink</translation>
+        <translation type="vanished">Вход в BrickLink</translation>
     </message>
     <message>
         <location filename="../src/desktop/settingsdialog.cpp" line="+710"/>
@@ -5645,7 +5648,7 @@ Right click: Menu</source>
         <translation>Расположение каталога документов</translation>
     </message>
     <message>
-        <location line="+133"/>
+        <location line="+134"/>
         <source>The MCP server is running on port %1.</source>
         <translation>Сервер MCP работает на порту %1.</translation>
     </message>
@@ -5665,7 +5668,7 @@ Right click: Menu</source>
         <translation>Указанный каталог документов не существует или недоступен для чтения и записи.&lt;br /&gt;Настройка каталога не будет изменена.</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+82"/>
         <source>Not a valid LDraw installation</source>
         <translation>Недействительная библиотека LDraw</translation>
     </message>
@@ -5675,7 +5678,7 @@ Right click: Menu</source>
         <translation>Действительная библиотека LDraw</translation>
     </message>
     <message>
-        <location filename="../src/desktop/settingsdialog.ui" line="+116"/>
+        <location filename="../src/desktop/settingsdialog.ui" line="-111"/>
         <source>BrickLink database, if older than</source>
         <translation>База данных BrickLink старше</translation>
     </message>
@@ -5691,7 +5694,7 @@ Right click: Menu</source>
         <translation>LDraw</translation>
     </message>
     <message>
-        <location filename="../src/desktop/settingsdialog.cpp" line="-428"/>
+        <location filename="../src/desktop/settingsdialog.cpp" line="-432"/>
         <source>LDraw directory location</source>
         <translation>Расположение каталога LDraw</translation>
     </message>
@@ -5702,7 +5705,7 @@ Right click: Menu</source>
         <translation>Общие</translation>
     </message>
     <message>
-        <location line="-1404"/>
+        <location line="-1420"/>
         <source>Parting out items</source>
         <translation>Разбор позиций на детали</translation>
     </message>
@@ -5782,7 +5785,19 @@ Right click: Menu</source>
         <translation>Средний</translation>
     </message>
     <message>
-        <location line="+77"/>
+        <location line="+36"/>
+        <location filename="../src/mobile/SettingsDialog.qml" line="+181"/>
+        <source>No BrickLink account is needed for local documents, the catalog, pictures or price guides. Connect an account only to import your BrickLink orders, store inventory, shopping carts or wanted lists.</source>
+        <translation>Для локальных документов, каталога, изображений и справочника цен аккаунт BrickLink не нужен. Подключите аккаунт только для импорта ваших заказов, склада магазина, корзин или списков желаний BrickLink.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location filename="../src/mobile/SettingsDialog.qml" line="+5"/>
+        <source>Connect a BrickLink account (optional)</source>
+        <translation>Подключить аккаунт BrickLink (необязательно)</translation>
+    </message>
+    <message>
+        <location line="+47"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Go to &lt;a href=&quot;https://bricklink.com/v3/brickstore-access-management.page&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#3daee9;&quot;&gt;https://bricklink.com/v3/brickstore-access-management.page&lt;/span&gt;&lt;/a&gt;, click &lt;span style=&quot; font-weight:700;&quot;&gt;Renew Token&lt;/span&gt;, then &lt;span style=&quot; font-weight:700;&quot;&gt;Copy to Clipboard&lt;/span&gt;. Finally 📋 &lt;span style=&quot; font-weight:700;&quot;&gt;Paste&lt;/span&gt; it here above.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Откройте &lt;a href=&quot;https://bricklink.com/v3/brickstore-access-management.page&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#3daee9;&quot;&gt;https://bricklink.com/v3/brickstore-access-management.page&lt;/span&gt;&lt;/a&gt;, нажмите &lt;span style=&quot; font-weight:700;&quot;&gt;Renew Token&lt;/span&gt; (обновить токен), затем &lt;span style=&quot; font-weight:700;&quot;&gt;Copy to Clipboard&lt;/span&gt; (скопировать). После этого 📋 &lt;span style=&quot; font-weight:700;&quot;&gt;вставьте&lt;/span&gt; токен в поле выше.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
@@ -5915,7 +5930,7 @@ Right click: Menu</source>
         <translation>Это сочетание уже используется другим действием.</translation>
     </message>
     <message>
-        <location filename="../src/desktop/settingsdialog.ui" line="-1124"/>
+        <location filename="../src/desktop/settingsdialog.ui" line="-1140"/>
         <source>On crashes</source>
         <translation>При сбоях</translation>
     </message>
@@ -5925,7 +5940,7 @@ Right click: Menu</source>
         <translation>Отправлять анонимные отчёты о сбоях</translation>
     </message>
     <message>
-        <location line="+788"/>
+        <location line="+804"/>
         <source>Use an existing LDraw installation</source>
         <translation>Использовать существующую библиотеку LDraw</translation>
     </message>
@@ -5935,8 +5950,8 @@ Right click: Menu</source>
         <translation>Обновления загружаются и применяются автоматически в фоне. Запускайте обновление вручную, только если автоматическое не работает.</translation>
     </message>
     <message>
-        <location line="-814"/>
-        <location line="+1231"/>
+        <location line="-830"/>
+        <location line="+1247"/>
         <source>Toolbar</source>
         <translation>Панель инструментов</translation>
     </message>
@@ -5946,8 +5961,8 @@ Right click: Menu</source>
         <translation>Настройте главную панель инструментов перетаскиванием</translation>
     </message>
     <message>
-        <location line="-862"/>
-        <location filename="../src/mobile/SettingsDialog.qml" line="+113"/>
+        <location line="-878"/>
+        <location filename="../src/mobile/SettingsDialog.qml" line="-73"/>
         <source>Theme</source>
         <translation>Тема</translation>
     </message>
@@ -5989,13 +6004,13 @@ Right click: Menu</source>
         <translation>Автоматически</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+92"/>
         <source>Price-guide</source>
         <translation>Справочник цен</translation>
     </message>
     <message>
         <location filename="../src/desktop/settingsdialog.ui" line="+342"/>
-        <location filename="../src/mobile/SettingsDialog.qml" line="-77"/>
+        <location filename="../src/mobile/SettingsDialog.qml" line="-90"/>
         <source>Large</source>
         <translation>Большой</translation>
     </message>
@@ -6005,13 +6020,13 @@ Right click: Menu</source>
         <translation>Обновить обменные курсы</translation>
     </message>
     <message>
-        <location line="+614"/>
-        <location filename="../src/mobile/SettingsDialog.qml" line="+39"/>
+        <location line="+630"/>
+        <location filename="../src/mobile/SettingsDialog.qml" line="+51"/>
         <source>Access Token</source>
         <translation>Токен доступа</translation>
     </message>
     <message>
-        <location filename="../src/mobile/SettingsDialog.qml" line="+31"/>
+        <location filename="../src/mobile/SettingsDialog.qml" line="+32"/>
         <source>You can get your Token from &lt;a href=&quot;https://bricklink.com/v3/brickstore-access-management.page&quot;&gt;https://bricklink.com/v3/brickstore-access-management.page&lt;/a&gt;</source>
         <translation>Получить токен можно на странице &lt;a href=&quot;https://bricklink.com/v3/brickstore-access-management.page&quot;&gt;https://bricklink.com/v3/brickstore-access-management.page&lt;/a&gt;</translation>
     </message>

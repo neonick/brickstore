@@ -13,6 +13,9 @@
 
 BrickStore is a BrickLink offline management tool. It is **multi-platform** (Windows, macOS and Linux as well as iOS and Android), **multilingual** (currently English, German, Spanish, Swedish, French and Russian), **fast** and **stable**.
 
+No BrickLink account is required to manage local inventory. Account integration
+is optional; see [working without an account](doc/optional-bricklink-account.md).
+
 ## License
 
 BrickStore is copyrighted &copy;2004-2026 by Robert Griebl, licensed under the

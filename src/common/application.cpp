@@ -230,7 +230,7 @@ void Application::init()
 
     connect(BrickLink::core(), &BrickLink::Core::authenticationFinished,
             this, [](const QString &accessToken, const QString &error) {
-        if (!error.isEmpty()) {
+        if (!error.isEmpty() && Config::inst()->brickLinkAccountEnabled()) {
             QString safeToken = accessToken.isEmpty()
                                     ? tr("(empty)")
                                     : QString(accessToken.left(5) + u"..." + accessToken.right(5));
@@ -659,10 +659,12 @@ void Application::openUrl(const QUrl &url)
 
 QCoro::Task<bool> Application::checkBrickLinkLogin()
 {
-    if (!Config::inst()->brickLinkAccessToken().isEmpty())
+    if (Config::inst()->brickLinkAccountEnabled() && !Config::inst()->brickLinkAccessToken().isEmpty())
         co_return true;
 
-    if (co_await UIHelpers::question(tr("No valid BrickLink access token found.<br /><br />Do you want to change the settings now?")
+    if (co_await UIHelpers::question(tr("This feature requires a connected BrickLink account. "
+                                       "You can work with local documents and the catalog without an account."
+                                       "<br /><br />Do you want to connect an account in Settings?")
                                      ) == UIHelpers::Yes) {
         emit showSettings(u"bricklink"_qs);
     }
@@ -1078,11 +1080,16 @@ bool Application::initBrickLink()
                                 "Settings dialog.");
     }
 
-    BrickLink::core()->setAccessToken(Config::inst()->brickLinkAccessToken());
+    auto updateAccount = []() {
+        auto *config = Config::inst();
+        BrickLink::core()->setAccessToken(config->brickLinkAccountEnabled()
+                                             ? config->brickLinkAccessToken() : QString { });
+    };
+    updateAccount();
     connect(Config::inst(), &Config::brickLinkAccessTokenChanged,
-            this, []() {
-        BrickLink::core()->setAccessToken(Config::inst()->brickLinkAccessToken());
-    });
+            this, updateAccount);
+    connect(Config::inst(), &Config::brickLinkAccountEnabledChanged,
+            this, updateAccount);
 
     connect(BrickLink::core()->carts(), &BrickLink::Carts::fetchLotsFinished,
             this, [](BrickLink::Cart *cart, bool success, const QString &message) {

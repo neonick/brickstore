@@ -25,6 +25,7 @@ class Config : public QSettings
     Q_PROPERTY(bool showInputErrors READ showInputErrors WRITE setShowInputErrors NOTIFY showInputErrorsChanged)
     Q_PROPERTY(bool showDifferenceIndicators READ showDifferenceIndicators WRITE setShowDifferenceIndicators NOTIFY showDifferenceIndicatorsChanged)
     Q_PROPERTY(QString brickLinkAccessToken READ brickLinkAccessToken WRITE setBrickLinkAccessToken NOTIFY brickLinkAccessTokenChanged)
+    Q_PROPERTY(bool brickLinkAccountEnabled READ brickLinkAccountEnabled WRITE setBrickLinkAccountEnabled NOTIFY brickLinkAccountEnabledChanged)
     Q_PROPERTY(Config::UITheme uiTheme READ uiTheme WRITE setUITheme NOTIFY uiThemeChanged)
     Q_PROPERTY(Config::UISize mobileUISize READ mobileUISize WRITE setMobileUISize NOTIFY mobileUISizeChanged)
     Q_PROPERTY(int rowHeightPercent READ rowHeightPercent WRITE setRowHeightPercent NOTIFY rowHeightPercentChanged)
@@ -97,6 +98,8 @@ public:
 
     QString brickLinkAccessToken() const;
     void setBrickLinkAccessToken(const QString &accessToken);
+    bool brickLinkAccountEnabled() const;
+    void setBrickLinkAccountEnabled(bool enabled);
     QMap<QByteArray, int> updateIntervals() const;
     QMap<QByteArray, int> updateIntervalsDefault() const;
     void setUpdateIntervals(const QMap<QByteArray, int> &intervals);
@@ -210,6 +213,7 @@ signals:
     void uiThemeChanged(Config::UITheme theme);
     void mobileUISizeChanged(Config::UISize size);
     void brickLinkAccessTokenChanged();
+    void brickLinkAccountEnabledChanged();
     void columnSpacingChanged(int spacing);
     void liveEditRowHeightChanged(bool liveEdit);
     void pinnedColorIdsChanged();
@@ -220,6 +224,7 @@ signals:
 
 protected:
     bool parseTranslations() const;
+    void loadBrickLinkAccessToken();
 
 private:
     bool                       m_show_input_errors = false;
@@ -232,6 +237,7 @@ private:
     mutable QVector<Translation> m_translations;
     QString                    m_lastDirectory;
     mutable QString            m_brickLinkAccessToken;
+    bool                       m_brickLinkAccountEnabled = false;
     McpPermissions             m_mcpPermissions { };
     Q_DISABLE_COPY_MOVE(Config)
 };

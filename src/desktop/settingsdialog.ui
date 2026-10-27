@@ -721,11 +721,27 @@
       </layout>
      </widget>
      <widget class="QWidget" name="bricklink">
-      <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,0,0,10">
+      <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,0,0,0,10">
        <item>
-        <widget class="QGroupBox" name="groupBox">
+        <widget class="QLabel" name="w_bl_account_info">
+         <property name="text">
+          <string>No BrickLink account is needed for local documents, the catalog, pictures or price guides. Connect an account only to import your BrickLink orders, store inventory, shopping carts or wanted lists.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="w_bl_account">
          <property name="title">
-          <string>BrickLink Login</string>
+          <string>Connect a BrickLink account (optional)</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="checked">
+          <bool>false</bool>
          </property>
          <layout class="QFormLayout" name="formLayout_9">
           <property name="fieldGrowthPolicy">

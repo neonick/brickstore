@@ -202,10 +202,23 @@ FullscreenDialog {
                     Layout.rightMargin: root.spacing
 
                     Label {
+                        Layout.columnSpan: 2
+                        Layout.fillWidth: true
+                        text: qsTr("No BrickLink account is needed for local documents, the catalog, pictures or price guides. Connect an account only to import your BrickLink orders, store inventory, shopping carts or wanted lists.")
+                        wrapMode: Text.Wrap
+                    }
+                    CheckBox {
+                        Layout.columnSpan: 2
+                        text: qsTr("Connect a BrickLink account (optional)")
+                        checked: BS.Config.brickLinkAccountEnabled
+                        onToggled: BS.Config.brickLinkAccountEnabled = checked
+                    }
+                    Label {
                         text: qsTr("Access Token")
                         font.pixelSize: blAccessToken.font.pixelSize
                     }
                     RowLayout {
+                        enabled: BS.Config.brickLinkAccountEnabled
                         TextField {
                             id: blAccessToken
                             Layout.fillWidth: true

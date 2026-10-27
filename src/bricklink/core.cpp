@@ -215,9 +215,11 @@ void Core::setAccessToken(const QString &accessToken)
     if (m_accessToken != accessToken) {
         bool wasAuthenticated = m_authenticated;
         m_authenticated = false;
+        m_sessionToken.clear();
+        ++m_authenticationGeneration;
+        m_accessToken = accessToken;
         if (m_authenticatedTransfer)
             m_authenticatedTransfer->abortAllJobs();
-        m_accessToken = accessToken;
         if (wasAuthenticated)
             emit authenticationChanged(false);
     }
@@ -235,6 +237,14 @@ bool Core::isAuthenticated() const
 
 void Core::retrieveAuthenticated(TransferJob *job)
 {
+    if (m_accessToken.isEmpty()) {
+        if (job) {
+            job->abort();
+            m_authenticatedTransfer->retrieve(job);
+        }
+        return;
+    }
+
     if (job) {
         m_authenticatedJobFollowRedirect.insert(job, job->followRedirects());
         job->setFollowRedirects(false);
@@ -242,13 +252,6 @@ void Core::retrieveAuthenticated(TransferJob *job)
 
     if (!m_authenticated || m_sessionToken.isEmpty() ) {
         if (!m_loginJob) {
-            if (m_accessToken.isEmpty()) {
-                if (job)
-                    QMetaObject::invokeMethod(this, [job]() { job->abort(); });
-                qWarning() << "Aborting transfer due to missing credentials";
-                return;
-            }
-
             QJsonObject jsonObj;
 
             jsonObj[u"clientId"] = TransferJob::brickLinkClientId();
@@ -258,6 +261,7 @@ void Core::retrieveAuthenticated(TransferJob *job)
 
             static const QString targetHost = u"https://account.prod.member.bricklink.info/api/v1/actions/verify-and-create-session"_qs;
             m_loginJob = TransferJob::post(targetHost, {}, u"application/json"_qs, jsonDoc.toJson());
+            m_loginJob->setUserData("authenticationGeneration", m_authenticationGeneration);
             m_loginJob->setFollowRedirects(false);
             m_authenticatedTransfer->retrieve(m_loginJob, true);
         }
@@ -360,10 +364,12 @@ Core::Core(const QString &datadir, const QString &updateUrl, quint64 physicalMem
             return;
         } else if (job == m_loginJob) {
             m_loginJob = nullptr;
+            const bool currentLogin = job->userData("authenticationGeneration").toULongLong()
+                    == m_authenticationGeneration;
 
             QString error;
 
-            if (job->responseCode() == 200) {
+            if (currentLogin && job->isCompleted() && (job->responseCode() == 200)) {
                 auto json = QJsonDocument::fromJson(job->data());
                 if (!json.isNull()) {
                     bool wasAuthenticated = m_authenticated;
@@ -389,17 +395,18 @@ Core::Core(const QString &datadir, const QString &updateUrl, quint64 physicalMem
             } else {
                 error = job->errorString();
             }
-            emit authenticationFinished(m_accessToken, error);
+            if (currentLogin)
+                emit authenticationFinished(m_accessToken, error);
 
-            for (TransferJob *authJob : std::as_const(m_jobsWaitingForAuthentication)) {
-                if (!m_sessionToken.isEmpty())
+            const auto waitingJobs = m_jobsWaitingForAuthentication;
+            m_jobsWaitingForAuthentication.clear();
+            for (TransferJob *authJob : waitingJobs) {
+                if (m_authenticated && !m_sessionToken.isEmpty())
                     authJob->setSessionToken(m_sessionToken);
+                else
+                    authJob->abort();
                 m_authenticatedTransfer->retrieve(authJob);
             }
-            m_jobsWaitingForAuthentication.clear();
-
-            if (!m_authenticated)
-                m_authenticatedTransfer->abortAllJobs();
         } else {
             bool lostAuthentication = false;
             bool normalRedirect = false;

@@ -1136,6 +1136,7 @@ void SettingsDialog::load()
     // --[ BRICKLINK ]-------------------------------------------------
 
     w_bl_accesstoken->setText(Config::inst()->brickLinkAccessToken());
+    w_bl_account->setChecked(Config::inst()->brickLinkAccountEnabled());
 
     auto vatType = BrickLink::core()->priceGuideCache()->currentVatType();
     w_bl_pg_vat->setCurrentIndex(w_bl_pg_vat->findData(QVariant::fromValue(vatType)));
@@ -1230,7 +1231,10 @@ void SettingsDialog::save()
 
     // --[ BRICKLINK ]-----------------------------------------------------------------
 
-    Config::inst()->setBrickLinkAccessToken(w_bl_accesstoken->text());
+    if (w_bl_account->isChecked()
+            && (!w_bl_accesstoken->text().isEmpty() || Config::inst()->brickLinkAccountEnabled()))
+        Config::inst()->setBrickLinkAccessToken(w_bl_accesstoken->text());
+    Config::inst()->setBrickLinkAccountEnabled(w_bl_account->isChecked());
 
     auto vatType = w_bl_pg_vat->currentData().value<BrickLink::VatType>();
     BrickLink::core()->priceGuideCache()->setCurrentVatType(vatType);
