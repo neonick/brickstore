@@ -2978,11 +2978,17 @@ void DocumentModel::languageChange()
 
     QVector<QPair<int, QString>> fields;
     fields.append({ -1, tr("Any") });
+    if (tr("Any") != u"Any")
+        fields.append({ -1, u"Any"_qs });
     QString str;
     for (int i = 0; i < columnCount(); ++i) {
         str = headerData(i, Qt::Horizontal, Qt::DisplayRole).toString();
-        if (!str.isEmpty())
+        if (!str.isEmpty()) {
             fields.append({ i, str });
+            const auto sourceTitle = QString::fromUtf8(m_columns.value(i).title);
+            if (sourceTitle != str)
+                fields.append({ i, sourceTitle });
+        }
     }
 
     m_filterParser->setFieldTokens(fields);

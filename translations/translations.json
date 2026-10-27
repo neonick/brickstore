@@ -16,6 +16,9 @@
     "author":      "Sergio Sobrevela",
     "authorEmail": "info@stellarbricks.com"
   },
+  "ru": {
+    "localName":   "Русский"
+  },
   "sv": {
     "localName":   "Svenska",
     "author":      "SkaraborgJohan",

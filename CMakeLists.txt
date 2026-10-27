@@ -22,7 +22,7 @@ set(QT_NO_PRIVATE_MODULE_WARNING ON)
 set(QML_IMPORT_PATH ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/imports CACHE STRING "" FORCE)
 
 # Supported languages
-set(LANGUAGES en de fr es sv)
+set(LANGUAGES en de fr es sv ru)
 
 option(BACKEND_ONLY "Backend only" OFF)
 option(FORCE_MOBILE "Force a mobile build on desktop" OFF)
@@ -300,6 +300,8 @@ qt_add_lrelease(${PROJECT_NAME}
 # let lupdate itself scan recursively
 add_custom_target(${PROJECT_NAME}_lupdate
     COMMAND ${QT_CMAKE_EXPORT_NAMESPACE}::lupdate "${CMAKE_SOURCE_DIR}/src"
+            "${CMAKE_SOURCE_DIR}/extensions/classic-print-script.bs.qml"
+            "${CMAKE_SOURCE_DIR}/extensions/lego-pickabrick-export.bs.qml"
             -locations relative -ts ${TS_FILES}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     COMMAND_EXPAND_LISTS
@@ -497,6 +499,13 @@ if (APPLE)
         set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/${locpath} PROPERTIES
             MACOSX_PACKAGE_LOCATION "Resources/${LANG}.lproj"
         )
+        set(locstrings "macos/${LANG}.lproj/InfoPlist.strings")
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${locstrings}")
+            target_sources(${PROJECT_NAME} PUBLIC "${locstrings}")
+            set_source_files_properties("${locstrings}" PROPERTIES
+                MACOSX_PACKAGE_LOCATION "Resources/${LANG}.lproj"
+            )
+        endif()
     endforeach()
 endif()
 

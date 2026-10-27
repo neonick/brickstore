@@ -8,7 +8,7 @@ Script {
     version: "0.4"
 
     PrintingScriptAction {
-        text: "Print: Classic layout"
+        text: qsTr("Print: Classic layout")
         printFunction: printJob
     }
 
